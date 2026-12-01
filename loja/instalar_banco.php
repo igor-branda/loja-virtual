@@ -11,10 +11,6 @@ $mensagem = '';
 $sucesso = false;
 $arquivoSql = __DIR__ . '/sql/banco.sql';
 
-if (!file_exists($arquivoSql)) {
-    $arquivoSql = __DIR__ . '/banco.sql';
-}
-
 $conteudoSql = file_exists($arquivoSql) ? file_get_contents($arquivoSql) : '-- Arquivo sql/banco.sql não localizado.';
 
 // Executa a importação automática do dump se solicitado via POST
@@ -79,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['executar_dump'])) {
                 <button type="submit" class="btn btn-primary">Executar Dump Automaticamente no XAMPP</button>
             </form>
             <a href="index.php" class="btn btn-secondary">Ir para a Loja Virtual</a>
-            <a href="banco.sql" download class="btn btn-secondary">Baixar banco.sql</a>
+            <a href="sql/banco.sql" download class="btn btn-secondary">Baixar sql/banco.sql</a>
         </div>
 
         <div class="code-container">

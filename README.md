@@ -116,7 +116,7 @@ O frete é calculado dinamicamente com base na Unidade Federativa (UF) retornada
 3. **Importe o Banco de Dados no phpMyAdmin:**
    - Abra seu navegador e acesse: `http://localhost/phpmyadmin`
    - Clique na aba superior **Importar**.
-   - Clique em **Escolher arquivo** e selecione: `C:\xampp\htdocs\loja\dump.sql`
+   - Clique em **Escolher arquivo** e selecione: `C:\xampp\htdocs\loja\sql\banco.sql`
    - Role até o final da página e clique em **Importar / Executar**.
 
    * **Opção Automática (Script PHP):** Alternativamente, basta acessar http://localhost/loja/instalar_banco.php no navegador para executar o dump SQL e inicializar o banco com 1 clique.
@@ -168,8 +168,7 @@ loja/
 │   └── img/                   # Logotipo oficial e 12 ilustrações vetoriais dos produtos
 ├── uploads/                   # Diretório de destino dos uploads do painel admin
 ├── sql/
-│   ├── banco.sql              # Script DDL/DML para XAMPP local
-│   └── banco_infinityfree.sql # Script DDL/DML configurado para InfinityFree
+│   └── banco.sql              # Script DDL/DML completo (tabelas e dados iniciais)
 └── README.md                  # Documentação completa do projeto
 ```
 

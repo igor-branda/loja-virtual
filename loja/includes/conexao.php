@@ -8,7 +8,7 @@
  *
  * ESQUEMA DO BANCO DE DADOS (DUMP SQL DE REFERÊNCIA):
  * O script SQL completo com a criação das 6 tabelas InnoDB e dados iniciais
- * encontra-se no arquivo /sql/banco.sql e /banco.sql.
+ * encontra-se no arquivo sql/banco.sql.
  *
  * TABELAS:
  * 1. categorias     (id, nome)
