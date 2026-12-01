@@ -116,7 +116,7 @@ O frete é calculado dinamicamente com base na Unidade Federativa (UF) retornada
 3. **Importe o Banco de Dados no phpMyAdmin:**
    - Abra seu navegador e acesse: `http://localhost/phpmyadmin`
    - Clique na aba superior **Importar**.
-   - Clique em **Escolher arquivo** e selecione: `C:\xampp\htdocs\loja\sql\banco.sql`
+   - Clique em **Escolher arquivo** e selecione: `C:\xampp\htdocs\loja\dump.sql`
    - Role até o final da página e clique em **Importar / Executar**.
 
    * **Opção Automática (Script PHP):** Alternativamente, basta acessar http://localhost/loja/instalar_banco.php no navegador para executar o dump SQL e inicializar o banco com 1 clique.
