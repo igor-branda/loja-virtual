@@ -3,6 +3,7 @@ $titulo_pagina = 'Finalização do Pedido (Checkout)';
 require_once __DIR__ . '/includes/conexao.php';
 require_once __DIR__ . '/includes/funcoes.php';
 
+// Exige login e carrinho com itens
 exigirLoginCliente('login.php?retorno=checkout.php');
 
 $clienteId = $_SESSION['cliente_id'];
@@ -103,6 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $subtotalReal = 0.0;
                 $itensParaGravar = [];
 
+                // Bloqueia registros para evitar venda sem estoque
                 $sqlLock = "SELECT id, nome, preco, estoque, ativo FROM produtos WHERE id = ? FOR UPDATE";
                 $stmtLock = $pdo->prepare($sqlLock);
 
@@ -155,6 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                          $enderecoEnvio['cidade'] . ' - ' .
                                          $enderecoEnvio['uf'];
 
+                // Grava pedido e itens da compra
                 $sqlCompra = "INSERT INTO compras (cliente_id, subtotal, frete, total, forma_pagamento, status, cep_entrega, endereco_entrega)
                               VALUES (?, ?, ?, ?, ?, 'Pago', ?, ?)";
                 $stmtCompra = $pdo->prepare($sqlCompra);

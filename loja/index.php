@@ -3,6 +3,7 @@ $titulo_pagina = 'A sua Loja de Tecnologia e Eletrônicos';
 require_once __DIR__ . '/includes/conexao.php';
 require_once __DIR__ . '/includes/funcoes.php';
 
+// Filtros de categoria e busca via GET
 $categoria_id = isset($_GET['categoria']) ? (int)$_GET['categoria'] : 0;
 $busca = isset($_GET['q']) ? trim($_GET['q']) : '';
 

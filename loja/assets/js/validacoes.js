@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Máscaras de CPF, telefone e CEP
     const mascaraCPF = (valor) => {
         return valor
             .replace(/\D/g, '')

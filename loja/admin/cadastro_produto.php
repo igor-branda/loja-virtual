@@ -51,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $nome_imagem_final = null;
 
+        // Valida formato e tamanho (máx. 2 MB) da imagem enviada
         if (isset($_FILES['imagem']) && $_FILES['imagem']['error'] === UPLOAD_ERR_OK) {
             $arquivo = $_FILES['imagem'];
             $tamMaximo = 2 * 1024 * 1024;

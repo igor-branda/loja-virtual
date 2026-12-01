@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute([$email_digitado]);
                 $cliente = $stmt->fetch();
 
+                // Verifica senha com hash e regenera sessão
                 if ($cliente && password_verify($senha_digitada, $cliente['senha_hash'])) {
                     session_regenerate_id(true);
 

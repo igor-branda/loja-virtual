@@ -26,6 +26,7 @@ if (!is_array($dados)) {
 $acao = $dados['acao'] ?? $_GET['acao'] ?? '';
 
 try {
+    // Ações: adicionar, atualizar, remover, limpar e listar
     switch ($acao) {
         case 'adicionar':
             $produto_id = (int)($dados['produto_id'] ?? 0);

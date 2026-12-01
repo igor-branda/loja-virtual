@@ -1,14 +1,17 @@
 <?php
+// Inicia sessão com cookies HttpOnly
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.cookie_httponly', 1);
     ini_set('session.use_only_cookies', 1);
     session_start();
 }
 
+// Escapa saída HTML para evitar XSS
 function e($valor): string {
     return htmlspecialchars((string)($valor ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
+// Geração e validação de token CSRF
 function gerarTokenCSRF(): string {
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -28,6 +31,7 @@ function validarTokenCSRF(?string $tokenEnviado): bool {
     return hash_equals($_SESSION['csrf_token'], $tokenEnviado);
 }
 
+// Mensagens temporárias (flash) na sessão
 function setMensagem(string $tipo, string $texto): void {
     if (!isset($_SESSION['mensagens'])) {
         $_SESSION['mensagens'] = [];
@@ -58,6 +62,7 @@ function renderMensagens(): string {
     return $html;
 }
 
+// Formatação de moeda, data e documentos
 function formatarPreco($valor): string {
     $num = (float)$valor;
     return 'R$ ' . number_format($num, 2, ',', '.');
@@ -86,6 +91,7 @@ function formatarCep(?string $cep): string {
     return preg_replace('/(\d{5})(\d{3})/', '$1-$2', $limpo);
 }
 
+// Valida os dígitos verificadores do CPF
 function validarCpf(string $cpf): bool {
     $cpf = limparNumeros($cpf);
 
@@ -120,6 +126,7 @@ function validarCpf(string $cpf): bool {
     return true;
 }
 
+// Controle de autenticação (cliente e admin)
 function clienteEstaLogado(): bool {
     return !empty($_SESSION['cliente_id']);
 }

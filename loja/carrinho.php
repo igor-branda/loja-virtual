@@ -6,6 +6,7 @@ require_once __DIR__ . '/includes/funcoes.php';
 $itensCarrinho = [];
 $subtotalGeral = 0.0;
 
+// Carrega os itens do carrinho e valida estoque
 if (!empty($_SESSION['carrinho']) && is_array($_SESSION['carrinho'])) {
     $ids = array_keys($_SESSION['carrinho']);
     $inQuery = implode(',', array_fill(0, count($ids), '?'));
@@ -51,6 +52,7 @@ $freteCalculado = isset($_SESSION['frete_valor']) ? (float)$_SESSION['frete_valo
 $cepCalculado   = $_SESSION['frete_cep'] ?? '';
 $enderecoFrete  = $_SESSION['frete_endereco'] ?? '';
 
+// Frete grátis a partir de R$ 200,00
 if ($subtotalGeral >= 200.00 && $subtotalGeral > 0) {
     $freteCalculado = 0.00;
 }

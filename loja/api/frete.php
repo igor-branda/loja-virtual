@@ -43,6 +43,7 @@ if (empty($uf)) {
         ]
     ]);
 
+    // Consulta UF pelo ViaCEP
     $jsonResposta = @file_get_contents($urlViaCep, false, $contexto);
     if ($jsonResposta) {
         $dadosViaCep = json_decode($jsonResposta, true);

@@ -21,6 +21,7 @@ if ($isNuvem) {
 
 $dsn = "mysql:host={$db_host};port={$db_port};dbname={$db_name};charset={$db_charset}";
 
+// Opções de segurança do PDO
 $opcoes = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

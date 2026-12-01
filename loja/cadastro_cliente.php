@@ -23,6 +23,7 @@ $valores = [
     'uf'          => ''
 ];
 
+// Processamento do cadastro de cliente
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validarTokenCSRF($_POST['csrf_token'] ?? '')) {
         $erros[] = 'Sessão expirada ou token de segurança inválido. Tente novamente.';
@@ -72,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($erros)) {
             try {
+                // Verifica se e-mail ou CPF já existem
                 $stmtCheck = $pdo->prepare("SELECT id, email, cpf FROM clientes WHERE email = ? OR cpf = ? LIMIT 1");
                 $stmtCheck->execute([$valores['email'], $valores['cpf']]);
                 $existente = $stmtCheck->fetch();
@@ -92,6 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($erros)) {
             try {
+                // Salva cliente com senha criptografada
                 $senha_hash = password_hash($senha, PASSWORD_DEFAULT);
 
                 $sqlInsert = "INSERT INTO clientes (nome, email, senha_hash, cpf, telefone, cep, logradouro, numero, complemento, bairro, cidade, uf)

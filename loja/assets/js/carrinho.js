@@ -1,3 +1,4 @@
+// Toast de feedback e contador do carrinho
 function mostrarToast(mensagem, tipo = 'sucesso') {
     const toast = document.getElementById('toast-notification');
     if (!toast) return;
@@ -23,6 +24,7 @@ function atualizarBadgeCarrinho(totalItens) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Adiciona produto ao carrinho via fetch
     document.addEventListener('click', async (e) => {
         const btn = e.target.closest('.btn-adicionar-carrinho');
         if (!btn) return;

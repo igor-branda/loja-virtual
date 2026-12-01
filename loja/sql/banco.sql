@@ -1,3 +1,4 @@
+-- Criação do banco e tabelas (InnoDB)
 DROP DATABASE IF EXISTS loja_virtual;
 CREATE DATABASE IF NOT EXISTS loja_virtual
   CHARACTER SET utf8mb4
@@ -76,6 +77,7 @@ CREATE TABLE itens_compra (
     REFERENCES produtos(id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+-- Dados iniciais (admin: admin123 | clientes: cliente123)
 INSERT INTO categorias (id, nome) VALUES
 (1, 'Smartphones & Celulares'),
 (2, 'Notebooks & Computadores'),
