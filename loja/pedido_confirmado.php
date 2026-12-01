@@ -1,12 +1,4 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: pedido_confirmado.php
- * Tela de confirmação e recibo da compra realizada
- * ==============================================================================
- */
-
 require_once __DIR__ . '/includes/conexao.php';
 require_once __DIR__ . '/includes/funcoes.php';
 
@@ -21,10 +13,9 @@ if ($pedidoId <= 0) {
     exit;
 }
 
-// Busca os dados da compra assegurando que pertence ao cliente logado
 try {
     $stmtCompra = $pdo->prepare("
-        SELECT c.*, cl.nome AS cliente_nome, cl.email AS cliente_email 
+        SELECT c.*, cl.nome AS cliente_nome, cl.email AS cliente_email
         FROM compras c
         JOIN clientes cl ON cl.id = c.cliente_id
         WHERE c.id = ? AND c.cliente_id = ?
@@ -39,7 +30,6 @@ try {
         exit;
     }
 
-    // Busca os itens desta compra
     $stmtItens = $pdo->prepare("
         SELECT ic.*, p.nome AS produto_nome, p.imagem AS produto_imagem
         FROM itens_compra ic
@@ -48,7 +38,6 @@ try {
     ");
     $stmtItens->execute([$pedidoId]);
     $itens = $stmtItens->fetchAll();
-
 } catch (PDOException $e) {
     error_log("Erro ao carregar confirmação do pedido: " . $e->getMessage());
     setMensagem('erro', 'Erro ao consultar o pedido.');
@@ -62,7 +51,6 @@ require_once __DIR__ . '/includes/header.php';
 
 <div style="max-width: 820px; margin: 1rem auto;">
 
-    <!-- Card de Parabéns / Sucesso -->
     <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 3rem 2rem; text-align: center; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
         <div style="width: 72px; height: 72px; background: var(--success-bg); color: var(--success); border-radius: var(--radius-full); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.25rem;">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -81,7 +69,6 @@ require_once __DIR__ . '/includes/header.php';
         </p>
     </div>
 
-    <!-- Instruções de Pagamento Conforme a Escolha -->
     <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 2rem;">
         <h2 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
             Informações de Pagamento
@@ -91,7 +78,7 @@ require_once __DIR__ . '/includes/header.php';
             <div style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
                 <div style="background: #ffffff; border: 2px solid var(--border-color); padding: 1rem; border-radius: var(--radius-md); text-align: center;">
                     <svg width="130" height="130" viewBox="0 0 100 100" fill="#0f172a">
-                        <!-- QR Code vetorial ilustrativo -->
+
                         <rect width="100" height="100" fill="#ffffff" />
                         <rect x="10" y="10" width="30" height="30" fill="#0284c7" />
                         <rect x="16" y="16" width="18" height="18" fill="#ffffff" />
@@ -136,7 +123,6 @@ require_once __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </div>
 
-    <!-- Detalhes do Pedido e Endereço -->
     <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 2rem;">
         <h2 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
             Dados da Entrega
@@ -149,7 +135,6 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <!-- Tabela de Itens Comprados -->
     <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 2.5rem;">
         <h2 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
             Itens Adquiridos
@@ -165,7 +150,7 @@ require_once __DIR__ . '/includes/header.php';
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($itens as $it): 
+                <?php foreach ($itens as $it):
                     $subIt = (float)$it['preco_unitario'] * (int)$it['quantidade'];
                 ?>
                     <tr>
@@ -178,7 +163,6 @@ require_once __DIR__ . '/includes/header.php';
             </tbody>
         </table>
 
-        <!-- Totais -->
         <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; margin-top: 1.25rem; font-size: 0.95rem;">
             <div>Subtotal dos Itens: <strong><?= formatarPreco($compra['subtotal']) ?></strong></div>
             <div>Frete: <strong><?= $compra['frete'] == 0 ? 'Grátis' : formatarPreco($compra['frete']) ?></strong></div>
@@ -188,7 +172,6 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <!-- Botões de Ação -->
     <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
         <a href="meus_pedidos.php" class="btn btn-primary" style="padding: 0.85rem 1.75rem;">
             Ver Meus Pedidos

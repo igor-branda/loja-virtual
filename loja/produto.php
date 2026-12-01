@@ -1,12 +1,4 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: produto.php
- * Página de detalhes do produto, especificações, seletor de quantidade e frete
- * ==============================================================================
- */
-
 require_once __DIR__ . '/includes/conexao.php';
 require_once __DIR__ . '/includes/funcoes.php';
 
@@ -20,7 +12,7 @@ if ($produto_id <= 0) {
 
 try {
     $stmt = $pdo->prepare("
-        SELECT p.*, c.nome AS categoria_nome 
+        SELECT p.*, c.nome AS categoria_nome
         FROM produtos p
         JOIN categorias c ON c.id = p.categoria_id
         WHERE p.id = ? AND p.ativo = 1
@@ -34,7 +26,6 @@ try {
         header('Location: index.php');
         exit;
     }
-
 } catch (PDOException $e) {
     error_log("Erro ao carregar detalhes do produto: " . $e->getMessage());
     setMensagem('erro', 'Falha ao buscar informações do produto.');
@@ -45,7 +36,6 @@ try {
 $titulo_pagina = $produto['nome'];
 require_once __DIR__ . '/includes/header.php';
 
-// Caminho da imagem
 $caminhoImg = 'assets/img/' . e($produto['imagem']);
 if (!empty($produto['imagem']) && file_exists(__DIR__ . '/uploads/' . $produto['imagem'])) {
     $caminhoImg = 'uploads/' . e($produto['imagem']);
@@ -55,25 +45,22 @@ $estaEsgotado = ($produto['estoque'] <= 0);
 $precoParcelado = $produto['preco'] / 10;
 ?>
 
-<!-- Breadcrumbs de Navegação -->
 <nav style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;" aria-label="Navegação estrutural">
-    <a href="index.php">Início</a> &gt; 
-    <a href="index.php?categoria=<?= (int)$produto['categoria_id'] ?>"><?= e($produto['categoria_nome']) ?></a> &gt; 
+    <a href="index.php">Início</a> &gt;
+    <a href="index.php?categoria=<?= (int)$produto['categoria_id'] ?>"><?= e($produto['categoria_nome']) ?></a> &gt;
     <span style="color: var(--text-main); font-weight: 600;"><?= e($produto['nome']) ?></span>
 </nav>
 
 <div class="product-detail-layout">
-    <!-- Coluna 1: Imagem Grande do Produto -->
+
     <div class="product-detail-image">
         <img src="<?= $caminhoImg ?>" alt="<?= e($produto['nome']) ?>">
     </div>
 
-    <!-- Coluna 2: Informações Comerciais e Compra -->
     <div class="product-detail-info">
         <span class="product-category-label"><?= e($produto['categoria_nome']) ?> &bull; Cód. #<?= (int)$produto['id'] ?></span>
         <h1 class="product-detail-title"><?= e($produto['nome']) ?></h1>
 
-        <!-- Status do Estoque -->
         <div class="product-detail-stock">
             <?php if ($estaEsgotado): ?>
                 <span style="color: var(--danger); font-weight: 700; background: var(--danger-bg); padding: 4px 10px; border-radius: var(--radius-full);">
@@ -90,7 +77,6 @@ $precoParcelado = $produto['preco'] / 10;
             <?php endif; ?>
         </div>
 
-        <!-- Preço e Parcelamento -->
         <div style="margin: 1.25rem 0;">
             <div class="product-detail-price"><?= formatarPreco($produto['preco']) ?></div>
             <div style="font-size: 0.95rem; color: var(--text-muted);">
@@ -101,26 +87,25 @@ $precoParcelado = $produto['preco'] / 10;
             </div>
         </div>
 
-        <!-- Seletor de Quantidade e Botão de Compra -->
         <?php if (!$estaEsgotado): ?>
             <div style="display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0;">
                 <label for="qtd-produto" style="font-weight: 600; font-size: 0.9rem;">Quantidade:</label>
                 <div class="quantity-control">
                     <button type="button" class="quantity-btn btn-diminuir-qtd" aria-label="Diminuir">-</button>
-                    <input type="number" 
-                           id="qtd-produto" 
-                           class="quantity-input" 
-                           value="1" 
-                           min="1" 
-                           max="<?= (int)$produto['estoque'] ?>" 
+                    <input type="number"
+                           id="qtd-produto"
+                           class="quantity-input"
+                           value="1"
+                           min="1"
+                           max="<?= (int)$produto['estoque'] ?>"
                            readonly>
                     <button type="button" class="quantity-btn btn-aumentar-qtd" aria-label="Aumentar">+</button>
                 </div>
             </div>
 
             <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
-                <button type="button" 
-                        class="btn btn-primary btn-block btn-adicionar-carrinho" 
+                <button type="button"
+                        class="btn btn-primary btn-block btn-adicionar-carrinho"
                         data-id="<?= (int)$produto['id'] ?>"
                         data-qtd-input="#qtd-produto"
                         style="padding: 1rem; font-size: 1.1rem;">
@@ -140,7 +125,6 @@ $precoParcelado = $produto['preco'] / 10;
             </div>
         <?php endif; ?>
 
-        <!-- Caixa de Cálculo de Frete Rápido -->
         <div class="cep-calc-box">
             <strong style="font-size: 0.9rem; display: flex; align-items: center; gap: 0.4rem;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -160,7 +144,6 @@ $precoParcelado = $produto['preco'] / 10;
             <div id="resultado-frete-produto" class="cep-result" style="display: none;"></div>
         </div>
 
-        <!-- Descrição Técnica -->
         <div class="product-detail-desc">
             <h3 style="font-size: 1.15rem; color: var(--text-main); margin-bottom: 0.75rem;">Descrição e Especificações:</h3>
             <p style="white-space: pre-line;"><?= e($produto['descricao']) ?></p>

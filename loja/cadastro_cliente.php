@@ -1,17 +1,8 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: cadastro_cliente.php
- * Cadastro completo de novos clientes com validação e integração ViaCEP
- * ==============================================================================
- */
-
 $titulo_pagina = 'Criar Conta de Cliente';
 require_once __DIR__ . '/includes/conexao.php';
 require_once __DIR__ . '/includes/funcoes.php';
 
-// Se o cliente já estiver logado, redireciona para a página inicial
 if (clienteEstaLogado()) {
     header('Location: index.php');
     exit;
@@ -32,13 +23,10 @@ $valores = [
     'uf'          => ''
 ];
 
-// Processamento do formulário de cadastro
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // 1. Validação do Token CSRF
     if (!validarTokenCSRF($_POST['csrf_token'] ?? '')) {
         $erros[] = 'Sessão expirada ou token de segurança inválido. Tente novamente.';
     } else {
-        // 2. Coleta e higienização dos campos
         $valores['nome']        = trim($_POST['nome'] ?? '');
         $valores['email']       = trim($_POST['email'] ?? '');
         $valores['cpf']         = limparNumeros($_POST['cpf'] ?? '');
@@ -54,7 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $senha           = $_POST['senha'] ?? '';
         $confirmar_senha = $_POST['confirmar_senha'] ?? '';
 
-        // 3. Validações no Servidor (Backend)
         if (empty($valores['nome']) || strlen($valores['nome']) < 3) {
             $erros[] = 'Informe seu nome completo (mínimo de 3 caracteres).';
         }
@@ -83,7 +70,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erros[] = 'Preencha todos os campos obrigatórios do endereço.';
         }
 
-        // 4. Verificação de Duplicidade (E-mail e CPF)
         if (empty($erros)) {
             try {
                 $stmtCheck = $pdo->prepare("SELECT id, email, cpf FROM clientes WHERE email = ? OR cpf = ? LIMIT 1");
@@ -104,7 +90,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        // 5. Gravação no Banco de Dados com Hash Seguro
         if (empty($erros)) {
             try {
                 $senha_hash = password_hash($senha, PASSWORD_DEFAULT);
@@ -127,11 +112,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $valores['uf']
                 ]);
 
-                // Mensagem de sucesso e redirecionamento para o login
                 setMensagem('sucesso', 'Cadastro concluído com sucesso! Acesse sua conta com seu e-mail e senha.');
                 header('Location: login.php');
                 exit;
-
             } catch (PDOException $e) {
                 error_log("Erro ao cadastrar cliente: " . $e->getMessage());
                 $erros[] = 'Ocorreu um erro ao salvar o cadastro. Por favor, tente novamente.';
@@ -149,7 +132,6 @@ require_once __DIR__ . '/includes/header.php';
         <p class="auth-subtitle">Cadastre-se na TechWave Store para finalizar suas compras com rapidez e segurança.</p>
     </div>
 
-    <!-- Exibição de Erros de Validação -->
     <?php if (!empty($erros)): ?>
         <div class="alert alert-erro">
             <div>
@@ -168,7 +150,7 @@ require_once __DIR__ . '/includes/header.php';
         <?= campoCSRF() ?>
 
         <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--primary);">1. Dados Pessoais e Acesso</h3>
-        
+
         <div class="form-group">
             <label for="nome" class="form-label">Nome Completo *</label>
             <input type="text" name="nome" id="nome" class="form-control" value="<?= e($valores['nome']) ?>" required placeholder="Ex: Carlos Alberto da Silva">
@@ -191,7 +173,7 @@ require_once __DIR__ . '/includes/header.php';
                 <input type="tel" name="telefone" id="telefone" class="form-control" value="<?= e($valores['telefone']) ?>" placeholder="(91) 98000-0000">
             </div>
             <div class="form-group">
-                <!-- Espaço de alinhamento -->
+
             </div>
         </div>
 

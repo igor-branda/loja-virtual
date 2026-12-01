@@ -1,16 +1,7 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: admin/listar_produtos.php
- * Gestão completa do catálogo: listagem, status e exclusão com proteção relacional
- * ==============================================================================
- */
-
 $titulo_pagina = 'Gerenciar Produtos';
 require_once __DIR__ . '/admin_header.php';
 
-// Processamento de Exclusão / Inativação de Produto
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao']) && $_POST['acao'] === 'excluir') {
     if (!validarTokenCSRF($_POST['csrf_token'] ?? '')) {
         setMensagem('erro', 'Sessão expirada. Tente novamente.');
@@ -19,19 +10,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao']) && $_POST['ac
 
         if ($produto_id > 0) {
             try {
-                // 1. Verifica se o produto tem vendas registradas em itens_compra
                 $stmtCheckVendas = $pdo->prepare("SELECT COUNT(*) FROM itens_compra WHERE produto_id = ?");
                 $stmtCheckVendas->execute([$produto_id]);
                 $totalVendas = (int)$stmtCheckVendas->fetchColumn();
 
                 if ($totalVendas > 0) {
-                    // Proteção de integridade referencial: inativa em vez de deletar
                     $stmtInativar = $pdo->prepare("UPDATE produtos SET ativo = 0 WHERE id = ?");
                     $stmtInativar->execute([$produto_id]);
 
                     setMensagem('aviso', "O produto #{$produto_id} possui {$totalVendas} venda(s) registrada(s). Ele foi INATIVADO para preservar o histórico de compras.");
                 } else {
-                    // Sem vendas vinculadas: busca imagem para limpeza e exclui
                     $stmtImg = $pdo->prepare("SELECT imagem FROM produtos WHERE id = ?");
                     $stmtImg->execute([$produto_id]);
                     $img = $stmtImg->fetchColumn();
@@ -39,7 +27,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao']) && $_POST['ac
                     $stmtDel = $pdo->prepare("DELETE FROM produtos WHERE id = ?");
                     $stmtDel->execute([$produto_id]);
 
-                    // Remove arquivo de upload se existir
                     if ($img && file_exists(__DIR__ . '/../uploads/' . $img)) {
                         @unlink(__DIR__ . '/../uploads/' . $img);
                     }
@@ -49,7 +36,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao']) && $_POST['ac
 
                 header('Location: listar_produtos.php');
                 exit;
-
             } catch (PDOException $e) {
                 error_log("Erro ao excluir/inativar produto: " . $e->getMessage());
                 setMensagem('erro', 'Erro ao processar a exclusão do produto.');
@@ -58,9 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao']) && $_POST['ac
     }
 }
 
-// Busca todos os produtos com suas respectivas categorias
 try {
-    $sql = "SELECT p.*, c.nome AS categoria_nome 
+    $sql = "SELECT p.*, c.nome AS categoria_nome
             FROM produtos p
             JOIN categorias c ON c.id = p.categoria_id
             ORDER BY p.id DESC";
@@ -100,8 +85,8 @@ try {
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($produtos as $p): 
-                        // Determina o caminho correto da imagem (uploads ou assets/img)
+                    <?php foreach ($produtos as $p):
+
                         $caminhoImg = '../assets/img/' . e($p['imagem']);
                         if (!empty($p['imagem']) && file_exists(__DIR__ . '/../uploads/' . $p['imagem'])) {
                             $caminhoImg = '../uploads/' . e($p['imagem']);
@@ -109,8 +94,8 @@ try {
                     ?>
                         <tr>
                             <td>
-                                <img src="<?= $caminhoImg ?>" 
-                                     alt="<?= e($p['nome']) ?>" 
+                                <img src="<?= $caminhoImg ?>"
+                                     alt="<?= e($p['nome']) ?>"
                                      style="width: 50px; height: 50px; object-fit: contain; background: var(--bg-surface-alt); border-radius: var(--radius-sm); padding: 2px;">
                             </td>
                             <td>#<?= (int)$p['id'] ?></td>

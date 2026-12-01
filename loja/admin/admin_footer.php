@@ -1,13 +1,6 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: admin/admin_footer.php
- * Rodapé exclusivo da área administrativa
- * ==============================================================================
- */
 ?>
-        </div> <!-- Fechamento da container do admin_header -->
+        </div>
     </main>
 
     <footer style="background-color: #0f172a; color: #64748b; padding: 1.5rem 0; font-size: 0.8125rem; border-top: 1px solid #1e293b; margin-top: auto;">
@@ -17,7 +10,6 @@
         </div>
     </footer>
 
-    <!-- Scripts utilitários -->
     <script src="../assets/js/validacoes.js"></script>
 </body>
 </html>

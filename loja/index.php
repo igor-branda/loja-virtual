@@ -1,22 +1,12 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: index.php
- * Página inicial da loja, vitrine dinâmica de produtos, busca e filtros
- * ==============================================================================
- */
-
 $titulo_pagina = 'A sua Loja de Tecnologia e Eletrônicos';
 require_once __DIR__ . '/includes/conexao.php';
 require_once __DIR__ . '/includes/funcoes.php';
 
-// Filtros recebidos via URL (GET)
 $categoria_id = isset($_GET['categoria']) ? (int)$_GET['categoria'] : 0;
 $busca = isset($_GET['q']) ? trim($_GET['q']) : '';
 
-// Monta a consulta de produtos ativos com Prepared Statements
-$sql = "SELECT p.*, c.nome AS categoria_nome 
+$sql = "SELECT p.*, c.nome AS categoria_nome
         FROM produtos p
         JOIN categorias c ON c.id = p.categoria_id
         WHERE p.ativo = 1";
@@ -41,7 +31,6 @@ try {
     $stmt->execute($params);
     $produtos = $stmt->fetchAll();
 
-    // Nome da categoria filtrada se aplicável
     $nomeCategoriaAtual = '';
     if ($categoria_id > 0) {
         $stmtCat = $pdo->prepare("SELECT nome FROM categorias WHERE id = ?");
@@ -57,7 +46,6 @@ try {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<!-- Banner Promocional de Destaque (Hero) -->
 <?php if (empty($busca) && $categoria_id === 0): ?>
     <section class="hero-banner">
         <div class="hero-content">
@@ -78,7 +66,6 @@ require_once __DIR__ . '/includes/header.php';
     </section>
 <?php endif; ?>
 
-<!-- Seção do Catálogo de Produtos -->
 <section id="catalogo">
     <div class="catalog-header">
         <div>
@@ -96,7 +83,7 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <?php if (empty($produtos)): ?>
-        <!-- Mensagem de Nenhum Produto Encontrado -->
+
         <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 4rem 2rem; text-align: center; margin-top: 1rem;">
             <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem;">
                 <circle cx="11" cy="11" r="8"></circle>
@@ -110,10 +97,10 @@ require_once __DIR__ . '/includes/header.php';
             <a href="index.php" class="btn btn-primary">Voltar para Todos os Produtos</a>
         </div>
     <?php else: ?>
-        <!-- Grade de Produtos -->
+
         <div class="products-grid">
-            <?php foreach ($produtos as $p): 
-                // Verifica localização da imagem
+            <?php foreach ($produtos as $p):
+
                 $caminhoImg = 'assets/img/' . e($p['imagem']);
                 if (!empty($p['imagem']) && file_exists(__DIR__ . '/uploads/' . $p['imagem'])) {
                     $caminhoImg = 'uploads/' . e($p['imagem']);
@@ -125,13 +112,13 @@ require_once __DIR__ . '/includes/header.php';
             ?>
                 <article class="product-card" aria-label="<?= e($p['nome']) ?>">
                     <div>
-                        <!-- Container de Imagem com Badges -->
+
                         <div class="product-image-container">
                             <a href="produto.php?id=<?= (int)$p['id'] ?>" tabindex="-1">
-                                <img src="<?= $caminhoImg ?>" 
-                                     alt="<?= e($p['nome']) ?>" 
-                                     loading="lazy" 
-                                     width="250" 
+                                <img src="<?= $caminhoImg ?>"
+                                     alt="<?= e($p['nome']) ?>"
+                                     loading="lazy"
+                                     width="250"
                                      height="250">
                             </a>
 
@@ -144,7 +131,6 @@ require_once __DIR__ . '/includes/header.php';
                             <?php endif; ?>
                         </div>
 
-                        <!-- Categoria e Título -->
                         <span class="product-category-label"><?= e($p['categoria_nome']) ?></span>
                         <h3 class="product-title">
                             <a href="produto.php?id=<?= (int)$p['id'] ?>" style="color: inherit;">
@@ -152,7 +138,6 @@ require_once __DIR__ . '/includes/header.php';
                             </a>
                         </h3>
 
-                        <!-- Bloco de Preços -->
                         <div class="product-price-box">
                             <div class="product-price"><?= formatarPreco($p['preco']) ?></div>
                             <div class="product-installments">
@@ -161,10 +146,9 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
                     </div>
 
-                    <!-- Botões de Ação -->
                     <div class="product-actions">
-                        <button type="button" 
-                                class="btn btn-primary btn-block btn-adicionar-carrinho" 
+                        <button type="button"
+                                class="btn btn-primary btn-block btn-adicionar-carrinho"
                                 data-id="<?= (int)$p['id'] ?>"
                                 <?= $estaEsgotado ? 'disabled' : '' ?>>
                             <?php if ($estaEsgotado): ?>

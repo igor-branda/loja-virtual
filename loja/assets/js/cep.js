@@ -1,18 +1,5 @@
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: assets/js/cep.js
- * Consulta de CEP via API ViaCEP, autopreenchimento e cálculo de frete
- * ==============================================================================
- */
-
 document.addEventListener('DOMContentLoaded', () => {
-
-    /**
-     * Consulta dados de endereço na API pública ViaCEP
-     * @param {string} cep
-     * @returns {Promise<object>}
-     */
+    // Consulta dados de endereço na API ViaCEP
     async function consultarViaCEP(cep) {
         const cepLimpo = cep.replace(/\D/g, '');
         if (cepLimpo.length !== 8) {
@@ -21,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const url = `https://viacep.com.br/ws/${cepLimpo}/json/`;
         const resposta = await fetch(url);
-        
+
         if (!resposta.ok) {
             throw new Error('Falha ao comunicar com a API dos Correios/ViaCEP.');
         }
@@ -34,9 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return dados;
     }
 
-    // --------------------------------------------------------------------------
-    // 1. AUTOPREENCHIMENTO DE ENDEREÇO (CADASTRO / CHECKOUT)
-    // --------------------------------------------------------------------------
     const campoCep = document.querySelector('#cep');
     if (campoCep) {
         const campoLogradouro = document.querySelector('#logradouro');
@@ -69,7 +53,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     if (campoNumero) campoNumero.focus();
-
                 } catch (erro) {
                     if (avisoCep) {
                         avisoCep.textContent = erro.message || 'Erro ao consultar o CEP.';
@@ -82,9 +65,6 @@ document.addEventListener('DOMContentLoaded', () => {
         campoCep.addEventListener('blur', executarBuscaEndereco);
     }
 
-    // --------------------------------------------------------------------------
-    // 2. CÁLCULO DE FRETE NO CARRINHO DE COMPRAS (carrinho.php)
-    // --------------------------------------------------------------------------
     const btnCalcularFreteCarrinho = document.querySelector('#btn-calcular-frete');
     const inputCepCalculo = document.querySelector('#cep_calculo');
     const resultadoFreteBox = document.querySelector('#resultado-frete');
@@ -111,10 +91,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             try {
-                // 1. Busca localização no ViaCEP
                 const dadosCep = await consultarViaCEP(cepDigitado);
 
-                // 2. Envia para o servidor calcular o frete com regras da TechWave
                 const respostaServidor = await fetch('api/frete.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -127,7 +105,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const dadosFrete = await respostaServidor.json();
 
                 if (dadosFrete.sucesso) {
-                    // Exibe endereço e prazo
                     if (resultadoFreteBox) {
                         resultadoFreteBox.innerHTML = `
                             <div style="margin-top: 0.5rem; line-height: 1.4; color: var(--text-main);">
@@ -137,7 +114,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         `;
                     }
 
-                    // Atualiza o display do valor do frete
                     if (valorFreteDisplay) {
                         if (dadosFrete.frete_gratis) {
                             valorFreteDisplay.innerHTML = '<span style="color: var(--success); font-weight: 700;">FRETE GRÁTIS</span>';
@@ -146,7 +122,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
 
-                    // Atualiza total geral
                     if (valorTotalDisplay && dadosFrete.total) {
                         const totalFormatado = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(dadosFrete.total);
                         valorTotalDisplay.textContent = totalFormatado;
@@ -155,13 +130,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (typeof mostrarToast === 'function') {
                         mostrarToast('Frete calculado com sucesso!', 'sucesso');
                     }
-
                 } else {
                     if (resultadoFreteBox) {
                         resultadoFreteBox.innerHTML = `<span style="color: var(--danger);">${dadosFrete.mensagem}</span>`;
                     }
                 }
-
             } catch (erro) {
                 if (resultadoFreteBox) {
                     resultadoFreteBox.innerHTML = `<span style="color: var(--danger);">${erro.message || 'Erro ao calcular frete.'}</span>`;
@@ -180,9 +153,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --------------------------------------------------------------------------
-    // 3. CÁLCULO DE FRETE RÁPIDO NA PÁGINA DO PRODUTO (produto.php)
-    // --------------------------------------------------------------------------
     const btnFreteProduto = document.querySelector('#btn-calcular-frete-produto');
     const inputCepProduto = document.querySelector('#cep_calculo');
     const boxResultadoProduto = document.querySelector('#resultado-frete-produto');
@@ -229,5 +199,4 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
 });

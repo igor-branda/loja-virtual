@@ -1,16 +1,7 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: admin/admin_header.php
- * Cabeçalho e barra de navegação exclusiva da área administrativa
- * ==============================================================================
- */
-
 require_once __DIR__ . '/../includes/conexao.php';
 require_once __DIR__ . '/../includes/funcoes.php';
 
-// Bloqueia acesso de usuários não autorizados
 exigirLoginAdmin('login.php');
 
 $admin_usuario = $_SESSION['admin_usuario'] ?? 'Administrador';
@@ -96,7 +87,6 @@ $admin_usuario = $_SESSION['admin_usuario'] ?? 'Administrador';
 </head>
 <body>
 
-    <!-- Menu Superior Administrativo -->
     <nav class="admin-nav">
         <div class="container admin-nav-content">
             <div style="display: flex; align-items: center; gap: 1.5rem;">

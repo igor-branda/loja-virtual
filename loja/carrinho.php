@@ -1,17 +1,8 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: carrinho.php
- * Página do carrinho de compras, cálculo de frete por CEP e resumo de valores
- * ==============================================================================
- */
-
 $titulo_pagina = 'Meu Carrinho de Compras';
 require_once __DIR__ . '/includes/conexao.php';
 require_once __DIR__ . '/includes/funcoes.php';
 
-// Busca os itens consolidados do carrinho diretamente no banco
 $itensCarrinho = [];
 $subtotalGeral = 0.0;
 
@@ -27,7 +18,6 @@ if (!empty($_SESSION['carrinho']) && is_array($_SESSION['carrinho'])) {
         foreach ($produtosDb as $p) {
             $qtd = $_SESSION['carrinho'][$p['id']] ?? 0;
             if ($qtd > 0) {
-                // Sincroniza se a quantidade guardada for maior que o estoque atual
                 if ($qtd > $p['estoque']) {
                     $qtd = $p['estoque'];
                     $_SESSION['carrinho'][$p['id']] = $qtd;
@@ -57,12 +47,10 @@ if (!empty($_SESSION['carrinho']) && is_array($_SESSION['carrinho'])) {
     }
 }
 
-// Frete gravado na sessão (ou valor zero se elegível a frete grátis >= 200)
 $freteCalculado = isset($_SESSION['frete_valor']) ? (float)$_SESSION['frete_valor'] : null;
 $cepCalculado   = $_SESSION['frete_cep'] ?? '';
 $enderecoFrete  = $_SESSION['frete_endereco'] ?? '';
 
-// Regra de Frete Grátis acima de R$ 200,00
 if ($subtotalGeral >= 200.00 && $subtotalGeral > 0) {
     $freteCalculado = 0.00;
 }
@@ -78,7 +66,7 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <?php if (empty($itensCarrinho)): ?>
-    <!-- Estado de Carrinho Vazio -->
+
     <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 4rem 2rem; text-align: center;">
         <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem;">
             <circle cx="9" cy="21" r="1"></circle>
@@ -92,9 +80,9 @@ require_once __DIR__ . '/includes/header.php';
         <a href="index.php" class="btn btn-primary" style="padding: 0.85rem 2rem;">Explorar Produtos</a>
     </div>
 <?php else: ?>
-    <!-- Layout do Carrinho com Itens -->
+
     <div class="cart-layout">
-        <!-- Tabela de Itens -->
+
         <div>
             <table class="cart-table" id="tabela-carrinho">
                 <thead>
@@ -153,7 +141,6 @@ require_once __DIR__ . '/includes/header.php';
             </div>
         </div>
 
-        <!-- Card Lateral de Resumo Financeiro e Frete -->
         <div class="cart-summary-card">
             <h2 class="summary-title">Resumo do Pedido</h2>
 
@@ -162,17 +149,16 @@ require_once __DIR__ . '/includes/header.php';
                 <strong><?= formatarPreco($subtotalGeral) ?></strong>
             </div>
 
-            <!-- Bloco de Cálculo de Frete -->
             <div class="cep-calc-box">
                 <label for="cep_calculo" style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">
                     Calcular Frete de Entrega:
                 </label>
                 <div class="cep-form-row">
-                    <input type="text" 
-                           id="cep_calculo" 
-                           class="cep-input" 
-                           placeholder="00000-000" 
-                           value="<?= e(formatarCep($cepCalculado)) ?>" 
+                    <input type="text"
+                           id="cep_calculo"
+                           class="cep-input"
+                           placeholder="00000-000"
+                           value="<?= e(formatarCep($cepCalculado)) ?>"
                            maxlength="9">
                     <button type="button" id="btn-calcular-frete" class="btn btn-primary" style="padding: 0.5rem 0.9rem;">
                         Calcular

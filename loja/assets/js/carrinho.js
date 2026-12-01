@@ -1,12 +1,3 @@
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: assets/js/carrinho.js
- * Manipulação assíncrona do carrinho via API (fetch), Toast e atualização de DOM
- * ==============================================================================
- */
-
-// Função global para exibir notificações Toast
 function mostrarToast(mensagem, tipo = 'sucesso') {
     const toast = document.getElementById('toast-notification');
     if (!toast) return;
@@ -19,7 +10,6 @@ function mostrarToast(mensagem, tipo = 'sucesso') {
     }, 3500);
 }
 
-// Atualiza o contador de itens no header
 function atualizarBadgeCarrinho(totalItens) {
     const badge = document.getElementById('cart-count');
     if (!badge) return;
@@ -33,10 +23,6 @@ function atualizarBadgeCarrinho(totalItens) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-
-    // --------------------------------------------------------------------------
-    // 1. ADICIONAR PRODUTO AO CARRINHO (Botão da Vitrine e Detalhe)
-    // --------------------------------------------------------------------------
     document.addEventListener('click', async (e) => {
         const btn = e.target.closest('.btn-adicionar-carrinho');
         if (!btn) return;
@@ -76,7 +62,6 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 mostrarToast(dados.mensagem || 'Não foi possível adicionar o produto.', 'erro');
             }
-
         } catch (erro) {
             console.error('Erro na requisição do carrinho:', erro);
             mostrarToast('Erro ao comunicar com o servidor.', 'erro');
@@ -86,13 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --------------------------------------------------------------------------
-    // 2. AÇÕES DENTRO DA PÁGINA DO CARRINHO (carrinho.php)
-    // --------------------------------------------------------------------------
     const tabelaCarrinho = document.querySelector('#tabela-carrinho');
     if (tabelaCarrinho) {
-
-        // Aumentar quantidade
         tabelaCarrinho.addEventListener('click', async (e) => {
             const btnPlus = e.target.closest('.btn-cart-plus');
             if (btnPlus) {
@@ -128,7 +108,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Botão para limpar todo o carrinho
         const btnLimpar = document.querySelector('#btn-limpar-carrinho');
         if (btnLimpar) {
             btnLimpar.addEventListener('click', async () => {
@@ -151,9 +130,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    /**
-     * Atualiza a quantidade do produto via API
-     */
     async function atualizarQuantidadeItem(produtoId, novaQtd) {
         try {
             const resposta = await fetch('api/carrinho.php', {
@@ -168,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const dados = await resposta.json();
             if (dados.sucesso) {
-                window.location.reload(); // Recarrega para recalcular frete e totais com precisão
+                window.location.reload();
             } else {
                 mostrarToast(dados.mensagem, 'erro');
             }
@@ -177,9 +153,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    /**
-     * Remove o item do carrinho via API
-     */
     async function removerItemCarrinho(produtoId) {
         try {
             const resposta = await fetch('api/carrinho.php', {
@@ -201,5 +174,4 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Erro ao remover item:', erro);
         }
     }
-
 });

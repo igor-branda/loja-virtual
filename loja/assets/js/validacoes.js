@@ -1,20 +1,4 @@
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: assets/js/validacoes.js
- * Máscaras de entrada, validações no lado do cliente e utilitários de formulário
- * ==============================================================================
- */
-
 document.addEventListener('DOMContentLoaded', () => {
-
-    // --------------------------------------------------------------------------
-    // 1. MÁSCARAS DE ENTRADA (CPF, Telefone, CEP)
-    // --------------------------------------------------------------------------
-
-    /**
-     * Aplica máscara de CPF: 000.000.000-00
-     */
     const mascaraCPF = (valor) => {
         return valor
             .replace(/\D/g, '')
@@ -24,9 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
     };
 
-    /**
-     * Aplica máscara de Telefone: (00) 00000-0000 ou (00) 0000-0000
-     */
     const mascaraTelefone = (valor) => {
         let limpo = valor.replace(/\D/g, '').slice(0, 11);
         if (limpo.length > 10) {
@@ -39,9 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return limpo;
     };
 
-    /**
-     * Aplica máscara de CEP: 00000-000
-     */
     const mascaraCEP = (valor) => {
         return valor
             .replace(/\D/g, '')
@@ -49,7 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/^(\d{5})(\d{1,3})$/, '$1-$2');
     };
 
-    // Associa eventos de digitação nos campos com data-mask ou por id/name
     document.querySelectorAll('input[name="cpf"], #cpf').forEach(input => {
         input.addEventListener('input', (e) => {
             e.target.value = mascaraCPF(e.target.value);
@@ -68,9 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // --------------------------------------------------------------------------
-    // 2. VALIDAÇÃO DE SENHA E CONFIRMAÇÃO DE SENHA
-    // --------------------------------------------------------------------------
     const formCadastro = document.querySelector('#form-cadastro-cliente');
     if (formCadastro) {
         const inputSenha = formCadastro.querySelector('#senha');
@@ -107,5 +81,4 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
 });

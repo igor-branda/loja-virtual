@@ -1,16 +1,7 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: admin/login.php
- * Autenticação do painel de administração da loja
- * ==============================================================================
- */
-
 require_once __DIR__ . '/../includes/conexao.php';
 require_once __DIR__ . '/../includes/funcoes.php';
 
-// Se o administrador já estiver logado, redireciona diretamente para o painel
 if (adminEstaLogado()) {
     header('Location: index.php');
     exit;
@@ -87,23 +78,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="form-group">
                 <label for="usuario" class="form-label">Usuário Administrador</label>
-                <input type="text" 
-                       name="usuario" 
-                       id="usuario" 
-                       class="form-control" 
-                       value="<?= e($usuario_digitado) ?>" 
-                       required 
-                       autofocus 
+                <input type="text"
+                       name="usuario"
+                       id="usuario"
+                       class="form-control"
+                       value="<?= e($usuario_digitado) ?>"
+                       required
+                       autofocus
                        placeholder="Ex: admin">
             </div>
 
             <div class="form-group">
                 <label for="senha" class="form-label">Senha de Acesso</label>
-                <input type="password" 
-                       name="senha" 
-                       id="senha" 
-                       class="form-control" 
-                       required 
+                <input type="password"
+                       name="senha"
+                       id="senha"
+                       class="form-control"
+                       required
                        placeholder="Sua senha administrativa">
             </div>
 

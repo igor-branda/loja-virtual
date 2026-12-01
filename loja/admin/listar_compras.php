@@ -1,16 +1,7 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: admin/listar_compras.php
- * Gestão de compras realizadas, detalhamento de itens e atualização de status
- * ==============================================================================
- */
-
 $titulo_pagina = 'Gerenciar Compras Realizadas';
 require_once __DIR__ . '/admin_header.php';
 
-// Processamento da Alteração de Status do Pedido
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao']) && $_POST['acao'] === 'alterar_status') {
     if (!validarTokenCSRF($_POST['csrf_token'] ?? '')) {
         setMensagem('erro', 'Sessão expirada. Tente novamente.');
@@ -27,7 +18,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao']) && $_POST['ac
                 setMensagem('sucesso', "Status do Pedido #{$compra_id} alterado para '{$novo_status}' com sucesso!");
                 header('Location: listar_compras.php');
                 exit;
-
             } catch (PDOException $e) {
                 error_log("Erro ao atualizar status da compra: " . $e->getMessage());
                 setMensagem('erro', 'Falha ao atualizar o status do pedido.');
@@ -36,7 +26,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao']) && $_POST['ac
     }
 }
 
-// Busca todas as compras com dados do cliente
 try {
     $sqlCompras = "
         SELECT c.*, cl.nome AS cliente_nome, cl.email AS cliente_email, cl.cpf AS cliente_cpf, cl.telefone AS cliente_telefone
@@ -46,7 +35,6 @@ try {
     ";
     $compras = $pdo->query($sqlCompras)->fetchAll();
 
-    // Busca os itens de todas as compras para exibição detalhada
     $sqlItens = "
         SELECT ic.*, p.nome AS produto_nome, p.imagem AS produto_imagem
         FROM itens_compra ic
@@ -54,12 +42,10 @@ try {
     ";
     $todosItens = $pdo->query($sqlItens)->fetchAll();
 
-    // Agrupa itens por compra_id
     $itensPorCompra = [];
     foreach ($todosItens as $item) {
         $itensPorCompra[$item['compra_id']][] = $item;
     }
-
 } catch (PDOException $e) {
     error_log("Erro ao buscar compras no admin: " . $e->getMessage());
     $compras = [];
@@ -80,11 +66,11 @@ try {
     </div>
 <?php else: ?>
     <div style="display: flex; flex-direction: column; gap: 1.75rem;">
-        <?php foreach ($compras as $c): 
+        <?php foreach ($compras as $c):
             $itens = $itensPorCompra[$c['id']] ?? [];
         ?>
             <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm);">
-                <!-- Cabeçalho do Card do Pedido -->
+
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem;">
                     <div>
                         <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -96,7 +82,6 @@ try {
                         </p>
                     </div>
 
-                    <!-- Alteração Rápida de Status -->
                     <form action="listar_compras.php" method="POST" style="display: flex; align-items: center; gap: 0.5rem;">
                         <?= campoCSRF() ?>
                         <input type="hidden" name="acao" value="alterar_status">
@@ -113,7 +98,6 @@ try {
                     </form>
                 </div>
 
-                <!-- Dados do Cliente e Envio -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.25rem; font-size: 0.9rem;">
                     <div style="background: var(--bg-surface-alt); padding: 1rem; border-radius: var(--radius-md);">
                         <strong style="color: var(--text-main); display: block; margin-bottom: 0.4rem;">Dados do Cliente:</strong>
@@ -130,7 +114,6 @@ try {
                     </div>
                 </div>
 
-                <!-- Itens Comprados -->
                 <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem;">Itens do Pedido:</h4>
                 <table class="admin-table" style="margin-bottom: 1rem;">
                     <thead>
@@ -153,7 +136,6 @@ try {
                     </tbody>
                 </table>
 
-                <!-- Resumo Financeiro -->
                 <div style="display: flex; justify-content: flex-end; gap: 2rem; font-size: 0.95rem; border-top: 1px dashed var(--border-color); padding-top: 0.75rem;">
                     <span>Subtotal: <strong><?= formatarPreco($c['subtotal']) ?></strong></span>
                     <span>Frete: <strong><?= $c['frete'] == 0 ? 'Grátis' : formatarPreco($c['frete']) ?></strong></span>

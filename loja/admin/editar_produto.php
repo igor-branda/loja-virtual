@@ -1,12 +1,4 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: admin/editar_produto.php
- * Edição completa dos dados de produtos, estoque e substituição de imagem
- * ==============================================================================
- */
-
 $titulo_pagina = 'Editar Produto';
 require_once __DIR__ . '/admin_header.php';
 
@@ -18,7 +10,6 @@ if ($produto_id <= 0) {
     exit;
 }
 
-// Busca os dados atuais do produto
 try {
     $stmt = $pdo->prepare("SELECT * FROM produtos WHERE id = ?");
     $stmt->execute([$produto_id]);
@@ -39,7 +30,6 @@ try {
 $categorias = getCategorias($pdo);
 $erros = [];
 
-// Dados para os campos
 $nome         = $produto['nome'];
 $descricao    = $produto['descricao'];
 $categoria_id = $produto['categoria_id'];
@@ -59,7 +49,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $estoque_raw  = trim($_POST['estoque'] ?? '');
         $ativo        = isset($_POST['ativo']) ? 1 : 0;
 
-        // Normalização de preço
         $preco_limpo = str_replace(['R$', ' '], '', $preco_raw);
         if (str_contains($preco_limpo, ',') && str_contains($preco_limpo, '.')) {
             $preco_limpo = str_replace('.', '', $preco_limpo);
@@ -83,7 +72,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erros[] = 'O estoque não pode ser negativo.';
         }
 
-        // Upload de nova imagem (opcional na edição)
         $novo_nome_imagem = $imagem_atual;
 
         if (isset($_FILES['imagem']) && $_FILES['imagem']['error'] === UPLOAD_ERR_OK) {
@@ -103,7 +91,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!move_uploaded_file($arquivo['tmp_name'], $destino)) {
                     $erros[] = 'Falha ao salvar a nova imagem no servidor.';
                 } else {
-                    // Remove imagem antiga se estava em uploads/
                     if ($imagem_atual && file_exists(__DIR__ . '/../uploads/' . $imagem_atual)) {
                         @unlink(__DIR__ . '/../uploads/' . $imagem_atual);
                     }
@@ -111,10 +98,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        // Atualização dos dados
         if (empty($erros)) {
             try {
-                $sqlUpdate = "UPDATE produtos 
+                $sqlUpdate = "UPDATE produtos
                               SET categoria_id = ?, nome = ?, descricao = ?, preco = ?, estoque = ?, imagem = ?, ativo = ?
                               WHERE id = ?";
                 $stmtUpdate = $pdo->prepare($sqlUpdate);
@@ -132,7 +118,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 setMensagem('sucesso', "Produto #{$produto_id} atualizado com sucesso!");
                 header('Location: listar_produtos.php');
                 exit;
-
             } catch (PDOException $e) {
                 error_log("Erro ao atualizar produto: " . $e->getMessage());
                 $erros[] = 'Erro ao salvar alterações no banco de dados.';
@@ -141,7 +126,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Determina imagem atual para exibição
 $caminhoImgAtual = '../assets/img/' . e($imagem_atual);
 if (!empty($imagem_atual) && file_exists(__DIR__ . '/../uploads/' . $imagem_atual)) {
     $caminhoImgAtual = '../uploads/' . e($imagem_atual);
@@ -212,7 +196,6 @@ if (!empty($imagem_atual) && file_exists(__DIR__ . '/../uploads/' . $imagem_atua
             </div>
         </div>
 
-        <!-- Exibição da Imagem Atual -->
         <div style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-surface-alt); border-radius: var(--radius-md);">
             <img src="<?= $caminhoImgAtual ?>" alt="Foto atual" style="width: 70px; height: 70px; object-fit: contain; background: #fff; border-radius: var(--radius-sm); padding: 4px;">
             <div>

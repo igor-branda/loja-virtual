@@ -1,16 +1,7 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: admin/cadastro_produto.php
- * Cadastro de novos produtos com validação de dados e upload seguro de imagens
- * ==============================================================================
- */
-
 $titulo_pagina = 'Cadastrar Novo Produto';
 require_once __DIR__ . '/admin_header.php';
 
-// Busca as categorias existentes para o select
 $categorias = getCategorias($pdo);
 
 $erros = [];
@@ -32,7 +23,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $estoque_raw  = trim($_POST['estoque'] ?? '');
         $ativo        = isset($_POST['ativo']) ? 1 : 0;
 
-        // Normaliza o preço (aceita 1299,90 ou 1299.90)
         $preco_limpo = str_replace(['R$', ' '], '', $preco_raw);
         if (str_contains($preco_limpo, ',') && str_contains($preco_limpo, '.')) {
             $preco_limpo = str_replace('.', '', $preco_limpo);
@@ -43,7 +33,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $preco_val = (float)$preco_limpo;
         $estoque_val = (int)$estoque_raw;
 
-        // Validações
         if (empty($nome) || strlen($nome) < 3) {
             $erros[] = 'Informe um nome para o produto com pelo menos 3 caracteres.';
         }
@@ -60,12 +49,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erros[] = 'O estoque não pode ser negativo.';
         }
 
-        // Processamento de Upload da Imagem
         $nome_imagem_final = null;
 
         if (isset($_FILES['imagem']) && $_FILES['imagem']['error'] === UPLOAD_ERR_OK) {
             $arquivo = $_FILES['imagem'];
-            $tamMaximo = 2 * 1024 * 1024; // 2MB
+            $tamMaximo = 2 * 1024 * 1024;
             $extensoesPermitidas = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
 
             $extensao = strtolower(pathinfo($arquivo['name'], PATHINFO_EXTENSION));
@@ -75,7 +63,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif (!in_array($extensao, $extensoesPermitidas)) {
                 $erros[] = 'Formato de imagem inválido. Formatos permitidos: JPG, PNG, WEBP ou SVG.';
             } else {
-                // Gera nome único seguro
                 $nome_imagem_final = uniqid('prod_', true) . '.' . $extensao;
                 $caminhoDestino = __DIR__ . '/../uploads/' . $nome_imagem_final;
 
@@ -85,7 +72,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        // Se não houve erros, insere no banco
         if (empty($erros)) {
             try {
                 $sql = "INSERT INTO produtos (categoria_id, nome, descricao, preco, estoque, imagem, ativo)
@@ -104,7 +90,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 setMensagem('sucesso', "Produto '{$nome}' cadastrado com sucesso!");
                 header('Location: listar_produtos.php');
                 exit;
-
             } catch (PDOException $e) {
                 error_log("Erro ao cadastrar produto: " . $e->getMessage());
                 $erros[] = 'Erro ao registrar o produto no banco de dados.';

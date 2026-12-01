@@ -1,29 +1,18 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: checkout.php
- * Finalização de compras com Transação Atômica PDO (Lock FOR UPDATE, Baixa de Estoque)
- * ==============================================================================
- */
-
 $titulo_pagina = 'Finalização do Pedido (Checkout)';
 require_once __DIR__ . '/includes/conexao.php';
 require_once __DIR__ . '/includes/funcoes.php';
 
-// 1. Exige que o cliente esteja autenticado
 exigirLoginCliente('login.php?retorno=checkout.php');
 
 $clienteId = $_SESSION['cliente_id'];
 
-// 2. Valida se o carrinho possui itens
 if (empty($_SESSION['carrinho']) || !is_array($_SESSION['carrinho'])) {
     setMensagem('aviso', 'Seu carrinho está vazio. Adicione itens antes de finalizar a compra.');
     header('Location: carrinho.php');
     exit;
 }
 
-// 3. Busca dados cadastrais do cliente para pré-preenchimento
 try {
     $stmtCli = $pdo->prepare("SELECT * FROM clientes WHERE id = ?");
     $stmtCli->execute([$clienteId]);
@@ -33,7 +22,6 @@ try {
     $cliente = [];
 }
 
-// 4. Carrega itens do carrinho para exibição do resumo
 $itensCheckout = [];
 $subtotalGeral = 0.0;
 $ids = array_keys($_SESSION['carrinho']);
@@ -72,7 +60,6 @@ try {
 $erros = [];
 $forma_pagamento = $_POST['forma_pagamento'] ?? 'Pix';
 
-// Endereço de entrega (pré-preenchido do cadastro do cliente ou sessão de frete)
 $enderecoEnvio = [
     'cep'         => $_POST['cep'] ?? $_SESSION['frete_cep'] ?? $cliente['cep'] ?? '',
     'logradouro'  => $_POST['logradouro'] ?? $cliente['logradouro'] ?? '',
@@ -83,11 +70,7 @@ $enderecoEnvio = [
     'uf'          => strtoupper(trim($_POST['uf'] ?? $_SESSION['frete_uf'] ?? $cliente['uf'] ?? ''))
 ];
 
-// ------------------------------------------------------------------------------
-// 5. PROCESSAMENTO DO PEDIDO COM TRANSAÇÃO ATÔMICA PDO
-// ------------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Validação CSRF
     if (!validarTokenCSRF($_POST['csrf_token'] ?? '')) {
         $erros[] = 'Sessão expirada. Por favor, tente confirmar o pedido novamente.';
     } else {
@@ -100,7 +83,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $enderecoEnvio['uf']          = strtoupper(trim($_POST['uf'] ?? ''));
         $forma_pagamento              = trim($_POST['forma_pagamento'] ?? 'Pix');
 
-        // Validações básicas de endereço
         if (strlen($enderecoEnvio['cep']) !== 8) {
             $erros[] = 'Informe um CEP de entrega válido (8 números).';
         }
@@ -113,16 +95,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erros[] = 'Selecione uma forma de pagamento válida.';
         }
 
-        // Se não houver erros preliminares, inicia a TRANSAÇÃO NO BANCO
         if (empty($erros)) {
             try {
-                // Início da Transação Atômica
+                // Transação para garantir consistência no estoque
                 $pdo->beginTransaction();
 
                 $subtotalReal = 0.0;
                 $itensParaGravar = [];
 
-                // 1. Revalidação de Estoque e Preços com SELECT ... FOR UPDATE
                 $sqlLock = "SELECT id, nome, preco, estoque, ativo FROM produtos WHERE id = ? FOR UPDATE";
                 $stmtLock = $pdo->prepare($sqlLock);
 
@@ -148,10 +128,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ];
                 }
 
-                // 2. Cálculo Oficial do Frete no Servidor
                 $freteFinal = 35.00;
                 if ($subtotalReal >= 200.00) {
-                    $freteFinal = 0.00; // Frete Grátis
+                    $freteFinal = 0.00;
                 } else {
                     $ufDestino = $enderecoEnvio['uf'];
                     if ($ufDestino === 'PA') {
@@ -169,15 +148,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $totalFinal = $subtotalReal + $freteFinal;
 
-                // Monta string completa do endereço para histórico de entrega
-                $enderecoCompletoTexto = $enderecoEnvio['logradouro'] . ', ' . 
-                                         $enderecoEnvio['numero'] . 
-                                         (!empty($enderecoEnvio['complemento']) ? ' - ' . $enderecoEnvio['complemento'] : '') . ', ' . 
-                                         $enderecoEnvio['bairro'] . ', ' . 
-                                         $enderecoEnvio['cidade'] . ' - ' . 
+                $enderecoCompletoTexto = $enderecoEnvio['logradouro'] . ', ' .
+                                         $enderecoEnvio['numero'] .
+                                         (!empty($enderecoEnvio['complemento']) ? ' - ' . $enderecoEnvio['complemento'] : '') . ', ' .
+                                         $enderecoEnvio['bairro'] . ', ' .
+                                         $enderecoEnvio['cidade'] . ' - ' .
                                          $enderecoEnvio['uf'];
 
-                // 3. Inserção na Tabela COMPRAS
                 $sqlCompra = "INSERT INTO compras (cliente_id, subtotal, frete, total, forma_pagamento, status, cep_entrega, endereco_entrega)
                               VALUES (?, ?, ?, ?, ?, 'Pago', ?, ?)";
                 $stmtCompra = $pdo->prepare($sqlCompra);
@@ -193,7 +170,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $novoPedidoId = (int)$pdo->lastInsertId();
 
-                // 4. Inserção dos Itens e Baixa no Estoque dos Produtos
                 $sqlItem = "INSERT INTO itens_compra (compra_id, produto_id, quantidade, preco_unitario) VALUES (?, ?, ?, ?)";
                 $stmtItem = $pdo->prepare($sqlItem);
 
@@ -201,7 +177,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmtBaixa = $pdo->prepare($sqlBaixa);
 
                 foreach ($itensParaGravar as $itemG) {
-                    // Grava o item com o preço unitário congelado
                     $stmtItem->execute([
                         $novoPedidoId,
                         $itemG['produto_id'],
@@ -209,26 +184,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $itemG['preco_unitario']
                     ]);
 
-                    // Dá baixa imediata no estoque físico
                     $stmtBaixa->execute([
                         $itemG['quantidade'],
                         $itemG['produto_id']
                     ]);
                 }
 
-                // 5. Commit da Transação
                 $pdo->commit();
 
-                // 6. Limpeza do Carrinho e Sessão de Frete
                 $_SESSION['carrinho'] = [];
                 unset($_SESSION['frete_valor'], $_SESSION['frete_cep'], $_SESSION['frete_endereco']);
 
-                // Redireciona para a página de confirmação do pedido
                 header("Location: pedido_confirmado.php?id={$novoPedidoId}");
                 exit;
-
             } catch (Exception $e) {
-                // Rollback em caso de qualquer falha
                 if ($pdo->inTransaction()) {
                     $pdo->rollBack();
                 }
@@ -239,7 +208,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Cálculo estimado do frete atual para a tela
 $freteDisplay = ($subtotalGeral >= 200.00) ? 0.00 : (isset($_SESSION['frete_valor']) ? (float)$_SESSION['frete_valor'] : 25.00);
 $totalDisplay = $subtotalGeral + $freteDisplay;
 
@@ -269,9 +237,9 @@ require_once __DIR__ . '/includes/header.php';
     <?= campoCSRF() ?>
 
     <div class="checkout-layout">
-        <!-- Coluna da Esquerda: Etapas de Entrega e Pagamento -->
+
         <div>
-            <!-- ETAPA 1: Endereço de Entrega -->
+
             <section class="checkout-step">
                 <h2 class="checkout-step-title">
                     <span class="step-num">1</span>
@@ -318,7 +286,6 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </section>
 
-            <!-- ETAPA 2: Forma de Pagamento Simulada -->
             <section class="checkout-step">
                 <h2 class="checkout-step-title">
                     <span class="step-num">2</span>
@@ -351,7 +318,6 @@ require_once __DIR__ . '/includes/header.php';
             </section>
         </div>
 
-        <!-- Coluna da Direita: Resumo Financeiro do Pedido -->
         <div class="cart-summary-card">
             <h2 class="summary-title">Itens do Pedido (<?= count($itensCheckout) ?>)</h2>
 

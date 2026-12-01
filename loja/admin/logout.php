@@ -1,12 +1,4 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: admin/logout.php
- * Encerramento da sessão de administrador
- * ==============================================================================
- */
-
 require_once __DIR__ . '/../includes/funcoes.php';
 
 unset($_SESSION['admin_id']);

@@ -1,28 +1,17 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: instalar_banco.php
- * Utilitário de Instalação e Visualização do Dump SQL do Banco de Dados
- * ==============================================================================
- */
-
 $mensagem = '';
 $sucesso = false;
 $arquivoSql = __DIR__ . '/sql/banco.sql';
 
 $conteudoSql = file_exists($arquivoSql) ? file_get_contents($arquivoSql) : '-- Arquivo sql/banco.sql não localizado.';
 
-// Executa a importação automática do dump se solicitado via POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['executar_dump'])) {
     try {
-        // Conexão inicial com o MySQL local sem selecionar o banco
         $pdoRoot = new PDO("mysql:host=localhost;port=3306;charset=utf8mb4", "root", "", [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_EMULATE_PREPARES => false
         ]);
 
-        // Executa todo o script SQL
         $pdoRoot->exec($conteudoSql);
 
         $sucesso = true;

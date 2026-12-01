@@ -1,25 +1,15 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: includes/footer.php
- * Rodapé padrão e importação dos scripts JavaScript
- * ==============================================================================
- */
-
 if (!isset($caminho_base)) {
     $caminho_base = '';
 }
 ?>
-    </main> <!-- Fechamento da tag main-content aberta no header.php -->
+    </main>
 
-    <!-- Toast de Notificações Assíncronas (Feedback visual de AJAX) -->
     <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
-    <!-- Rodapé Principal da Loja -->
     <footer class="site-footer">
         <div class="container footer-grid">
-            <!-- Coluna 1: Sobre a Loja -->
+
             <div class="footer-col">
                 <div class="footer-brand">
                     <img src="<?= $caminho_base ?>assets/img/logo.svg" alt="TechWave Store" width="180" height="42">
@@ -33,7 +23,6 @@ if (!isset($caminho_base)) {
                 </div>
             </div>
 
-            <!-- Coluna 2: Navegação e Institucional -->
             <div class="footer-col">
                 <h3 class="footer-title">Institucional</h3>
                 <ul class="footer-links">
@@ -44,7 +33,6 @@ if (!isset($caminho_base)) {
                 </ul>
             </div>
 
-            <!-- Coluna 3: Formas de Pagamento e Envio -->
             <div class="footer-col">
                 <h3 class="footer-title">Pagamento & Entrega</h3>
                 <p class="footer-text">Aceitamos as principais formas de pagamento:</p>
@@ -59,7 +47,6 @@ if (!isset($caminho_base)) {
                 </p>
             </div>
 
-            <!-- Coluna 4: Informações do Projeto -->
             <div class="footer-col">
                 <h3 class="footer-title">Projeto Acadêmico</h3>
                 <p class="footer-text">
@@ -75,7 +62,6 @@ if (!isset($caminho_base)) {
             </div>
         </div>
 
-        <!-- Barra Inferior de Direitos Autorais -->
         <div class="footer-bottom">
             <div class="container footer-bottom-content">
                 <p>&copy; <?= date('Y') ?> TechWave Store. Todos os direitos reservados. Projeto Final de Web Coding.</p>
@@ -84,7 +70,6 @@ if (!isset($caminho_base)) {
         </div>
     </footer>
 
-    <!-- Inclusão dos Scripts JavaScript Globais -->
     <script src="<?= $caminho_base ?>assets/js/validacoes.js"></script>
     <script src="<?= $caminho_base ?>assets/js/carrinho.js"></script>
     <script src="<?= $caminho_base ?>assets/js/cep.js"></script>

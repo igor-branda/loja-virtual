@@ -1,12 +1,4 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: api/frete.php
- * Endpoint para cálculo oficial de frete com regras regionais e frete grátis
- * ==============================================================================
- */
-
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../includes/conexao.php';
@@ -42,12 +34,11 @@ if (strlen($cep) !== 8) {
     exit;
 }
 
-// Se a UF não foi enviada diretamente pelo cliente, consulta o ViaCEP pelo backend
 if (empty($uf)) {
     $urlViaCep = "https://viacep.com.br/ws/{$cep}/json/";
     $contexto = stream_context_create([
         'http' => [
-            'timeout' => 4, // 4 segundos de timeout
+            'timeout' => 4,
             'ignore_errors' => true
         ]
     ]);
@@ -59,23 +50,19 @@ if (empty($uf)) {
             $uf = strtoupper($dadosViaCep['uf'] ?? '');
             $resposta['cidade']   = $dadosViaCep['localidade'] ?? '';
             $resposta['uf']       = $uf;
-            $resposta['endereco'] = ($dadosViaCep['logradouro'] ?? '') . ' - ' . 
-                                    ($dadosViaCep['bairro'] ?? '') . ', ' . 
+            $resposta['endereco'] = ($dadosViaCep['logradouro'] ?? '') . ' - ' .
+                                    ($dadosViaCep['bairro'] ?? '') . ', ' .
                                     $resposta['cidade'] . '/' . $uf;
         }
     }
 }
 
-// Fallback se o ViaCEP não retornou dados no backend
 if (empty($uf)) {
     $resposta['mensagem'] = 'Não foi possível identificar a região do CEP informado. Verifique o CEP digitado.';
     echo json_encode($resposta, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-// ------------------------------------------------------------------------------
-// CÁLCULO DO SUBTOTAL REAL DOS ITENS DO CARRINHO (NO BANCO DE DADOS)
-// ------------------------------------------------------------------------------
 $subtotalCarrinho = 0.00;
 if (!empty($_SESSION['carrinho'])) {
     $ids = array_keys($_SESSION['carrinho']);
@@ -95,20 +82,16 @@ if (!empty($_SESSION['carrinho'])) {
     }
 }
 
-// ------------------------------------------------------------------------------
-// REGRAS DE FRETE DA TECHWAVE STORE
-// ------------------------------------------------------------------------------
-$valorFrete = 35.00; // Padrão
+$valorFrete = 35.00;
 $prazoDias = '5 a 9 dias úteis';
 
-// 1. Regra de Frete Grátis acima ou igual a R$ 200,00
+// Frete grátis para pedidos >= R$ 200
 $freteGratis = ($subtotalCarrinho >= 200.00);
 
 if ($freteGratis) {
     $valorFrete = 0.00;
     $prazoDias = '4 a 7 dias úteis (Envio Expresso Grátis)';
 } else {
-    // 2. Regra por Região / UF
     $mesmaUF = ['PA'];
     $norteNordeste = ['AM', 'AP', 'RR', 'TO', 'AC', 'RO', 'MA', 'PI', 'CE', 'RN', 'PB', 'PE', 'AL', 'SE', 'BA'];
     $centroOeste   = ['MT', 'MS', 'GO', 'DF'];
@@ -133,7 +116,6 @@ if ($freteGratis) {
     }
 }
 
-// Salva os dados de frete validados na sessão do usuário
 $_SESSION['frete_cep']      = $cep;
 $_SESSION['frete_uf']       = $uf;
 $_SESSION['frete_valor']    = $valorFrete;

@@ -1,68 +1,46 @@
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store (Eletrônicos & Tecnologia)
- * Arquivo: assets/css/style.css
- * Folha de estilos completa: Variáveis CSS, Mobile-First, Flexbox/Grid e Componentes
- * ==============================================================================
- */
-
-/* ------------------------------------------------------------------------------
-   1. VARIÁVEIS CSS E IDENTIDADE VISUAL
-   ------------------------------------------------------------------------------ */
 :root {
-    /* Cores Principais da Marca */
-    --primary: #0284c7;           /* Azul elétrico tech */
-    --primary-hover: #0369a1;     /* Azul escuro para hover */
-    --primary-light: #e0f2fe;     /* Azul claríssimo para fundos */
-    --secondary: #6366f1;         /* Índigo moderno */
+    --primary: #0284c7;
+    --primary-hover: #0369a1;
+    --primary-light: #e0f2fe;
+    --secondary: #6366f1;
     --secondary-hover: #4f46e5;
 
-    /* Superfícies e Fundos */
-    --bg-body: #f8fafc;           /* Cinza gelo suave */
-    --bg-surface: #ffffff;        /* Branco puro de cards e modais */
-    --bg-surface-alt: #f1f5f9;    /* Cinza claro para áreas de destaque */
-    --bg-dark: #0f172a;           /* Dark slate para rodapé e headers */
+    --bg-body: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-surface-alt: #f1f5f9;
+    --bg-dark: #0f172a;
 
-    /* Cores de Texto */
-    --text-main: #0f172a;         /* Preto ardósia de alta legibilidade */
-    --text-muted: #64748b;        /* Cinza neutro para legendas */
-    --text-light: #94a3b8;        /* Cinza claro para placeholders */
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
     --text-white: #ffffff;
 
-    /* Bordas e Divisores */
-    --border-color: #e2e8f0;      /* Linhas sutis */
-    --border-focus: #38bdf8;      /* Foco acessível */
+    --border-color: #e2e8f0;
+    --border-focus: #38bdf8;
 
-    /* Estados de Feedback */
-    --success: #10b981;           /* Verde esmeralda */
+    --success: #10b981;
     --success-bg: #d1fae5;
-    --warning: #f59e0b;           /* Âmbar */
+    --warning: #f59e0b;
     --warning-bg: #fef3c7;
-    --danger: #ef4444;            /* Vermelho */
+    --danger: #ef4444;
     --danger-bg: #fee2e2;
     --info: #0284c7;
     --info-bg: #e0f2fe;
 
-    /* Sombras Elevadas */
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
     --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
 
-    /* Arredondamento */
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 16px;
     --radius-full: 9999px;
 
-    /* Tipografia */
     --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     --transition: all 0.2s ease-in-out;
 }
 
-/* ------------------------------------------------------------------------------
-   2. RESET E REGRAS GLOBAIS
-   ------------------------------------------------------------------------------ */
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
@@ -110,9 +88,6 @@ button, input, select, textarea {
     color: inherit;
 }
 
-/* ------------------------------------------------------------------------------
-   3. LAYOUT E CONTAINERS
-   ------------------------------------------------------------------------------ */
 .container {
     width: 100%;
     max-width: 1200px;
@@ -125,9 +100,6 @@ button, input, select, textarea {
     padding: 2rem 0 3.5rem;
 }
 
-/* ------------------------------------------------------------------------------
-   4. CABEÇALHO (HEADER) E NAVEGAÇÃO
-   ------------------------------------------------------------------------------ */
 .top-banner {
     background-color: var(--bg-dark);
     color: #e2e8f0;
@@ -178,7 +150,6 @@ button, input, select, textarea {
     width: auto;
 }
 
-/* Formulário de Busca */
 .search-form {
     flex: 1;
     max-width: 580px;
@@ -227,7 +198,6 @@ button, input, select, textarea {
     background-color: var(--primary-hover);
 }
 
-/* Ações do Usuário */
 .header-actions {
     display: flex;
     align-items: center;
@@ -297,7 +267,6 @@ button, input, select, textarea {
     color: #ffffff;
 }
 
-/* Botão Carrinho */
 .cart-button {
     display: flex;
     align-items: center;
@@ -337,7 +306,6 @@ button, input, select, textarea {
     display: inline-block;
 }
 
-/* Menu de Categorias */
 .categories-nav {
     background-color: #ffffff;
     border-top: 1px solid var(--border-color);
@@ -367,9 +335,6 @@ button, input, select, textarea {
     font-weight: 600;
 }
 
-/* ------------------------------------------------------------------------------
-   5. ALERTAS E MENSAGENS FLASH
-   ------------------------------------------------------------------------------ */
 .alert-container {
     margin-bottom: 1.5rem;
 }
@@ -419,7 +384,6 @@ button, input, select, textarea {
     line-height: 1;
 }
 
-/* Toast Notification (AJAX Feedback) */
 .toast-notification {
     position: fixed;
     bottom: 25px;
@@ -441,9 +405,6 @@ button, input, select, textarea {
     display: flex;
 }
 
-/* ------------------------------------------------------------------------------
-   6. VITRINE DE PRODUTOS (INDEX.PHP)
-   ------------------------------------------------------------------------------ */
 .hero-banner {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     color: #ffffff;
@@ -503,14 +464,12 @@ button, input, select, textarea {
     font-size: 0.875rem;
 }
 
-/* Grid de Produtos */
 .products-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 1.75rem;
 }
 
-/* Card do Produto */
 .product-card {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
@@ -606,9 +565,6 @@ button, input, select, textarea {
     gap: 0.5rem;
 }
 
-/* ------------------------------------------------------------------------------
-   7. BOTÕES E COMPONENTES PADRÃO
-   ------------------------------------------------------------------------------ */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -689,9 +645,6 @@ button, input, select, textarea {
     font-size: 0.8125rem;
 }
 
-/* ------------------------------------------------------------------------------
-   8. PÁGINA DO PRODUTO (PRODUTO.PHP)
-   ------------------------------------------------------------------------------ */
 .product-detail-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -782,9 +735,6 @@ button, input, select, textarea {
     outline: none;
 }
 
-/* ------------------------------------------------------------------------------
-   9. CARRINHO DE COMPRAS (CARRINHO.PHP)
-   ------------------------------------------------------------------------------ */
 .cart-layout {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -859,7 +809,6 @@ button, input, select, textarea {
     text-decoration: underline;
 }
 
-/* Card de Resumo do Pedido e Frete */
 .cart-summary-card {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
@@ -893,7 +842,6 @@ button, input, select, textarea {
     margin-top: 1rem;
 }
 
-/* Bloco de Cálculo de Frete */
 .cep-calc-box {
     margin: 1.25rem 0;
     padding: 1rem;
@@ -925,9 +873,6 @@ button, input, select, textarea {
     color: var(--text-muted);
 }
 
-/* ------------------------------------------------------------------------------
-   10. FORMULÁRIOS (LOGIN, CADASTRO, CHECKOUT, ADMIN)
-   ------------------------------------------------------------------------------ */
 .auth-wrapper {
     max-width: 480px;
     margin: 2rem auto;
@@ -1001,9 +946,6 @@ button, input, select, textarea {
     margin-top: 0.3rem;
 }
 
-/* ------------------------------------------------------------------------------
-   11. CHECKOUT (CHECKOUT.PHP)
-   ------------------------------------------------------------------------------ */
 .checkout-layout {
     display: grid;
     grid-template-columns: 1.8fr 1.2fr;
@@ -1075,9 +1017,6 @@ button, input, select, textarea {
     background-color: var(--primary-light);
 }
 
-/* ------------------------------------------------------------------------------
-   12. PAINEL ADMINISTRATIVO (ADMIN/)
-   ------------------------------------------------------------------------------ */
 .admin-header-bar {
     display: flex;
     justify-content: space-between;
@@ -1126,9 +1065,6 @@ button, input, select, textarea {
 .badge-status.entregue { background-color: #dcfce7; color: #15803d; }
 .badge-status.cancelado { background-color: var(--danger-bg); color: #991b1b; }
 
-/* ------------------------------------------------------------------------------
-   13. RODAPÉ (FOOTER)
-   ------------------------------------------------------------------------------ */
 .site-footer {
     background-color: var(--bg-dark);
     color: #94a3b8;
@@ -1263,9 +1199,6 @@ button, input, select, textarea {
     color: #64748b;
 }
 
-/* ------------------------------------------------------------------------------
-   14. ANIMAÇÕES E RESPONSIVIDADE
-   ------------------------------------------------------------------------------ */
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(-5px); }
     to { opacity: 1; transform: translateY(0); }
@@ -1276,18 +1209,17 @@ button, input, select, textarea {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Tablet (max-width: 992px) */
 @media (max-width: 992px) {
     .header-container {
         flex-wrap: wrap;
     }
-    
+
     .search-form {
         order: 3;
         max-width: 100%;
         width: 100%;
     }
-    
+
     .cart-layout, .checkout-layout, .product-detail-layout {
         grid-template-columns: 1fr;
         gap: 2rem;
@@ -1299,7 +1231,6 @@ button, input, select, textarea {
     }
 }
 
-/* Celular (max-width: 640px) */
 @media (max-width: 640px) {
     .hero-banner {
         padding: 2rem 1.25rem;

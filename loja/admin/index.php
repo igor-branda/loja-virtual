@@ -1,39 +1,25 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: admin/index.php
- * Painel de controle e visão geral com métricas do e-commerce
- * ==============================================================================
- */
-
 $titulo_pagina = 'Visão Geral do Painel';
 require_once __DIR__ . '/admin_header.php';
 
-// Consultas estatísticas
 try {
-    // 1. Total de Produtos
     $stmtProd = $pdo->query("SELECT COUNT(*) AS total, SUM(CASE WHEN estoque = 0 THEN 1 ELSE 0 END) AS esgotados FROM produtos");
     $statsProd = $stmtProd->fetch();
 
-    // 2. Total de Clientes
     $stmtCli = $pdo->query("SELECT COUNT(*) AS total FROM clientes");
     $totalClientes = $stmtCli->fetchColumn();
 
-    // 3. Total de Vendas e Faturamento
     $stmtVendas = $pdo->query("SELECT COUNT(*) AS total_pedidos, COALESCE(SUM(total), 0) AS faturamento FROM compras");
     $statsVendas = $stmtVendas->fetch();
 
-    // 4. Últimos 5 Pedidos Realizados
     $stmtUltimos = $pdo->query("
-        SELECT c.id, c.data_compra, c.total, c.forma_pagamento, c.status, cl.nome AS cliente_nome 
+        SELECT c.id, c.data_compra, c.total, c.forma_pagamento, c.status, cl.nome AS cliente_nome
         FROM compras c
         JOIN clientes cl ON cl.id = c.cliente_id
         ORDER BY c.data_compra DESC
         LIMIT 5
     ");
     $ultimosPedidos = $stmtUltimos->fetchAll();
-
 } catch (PDOException $e) {
     error_log("Erro no dashboard admin: " . $e->getMessage());
     $statsProd = ['total' => 0, 'esgotados' => 0];
@@ -54,7 +40,6 @@ try {
     </div>
 </div>
 
-<!-- Grid de Métricas Principais -->
 <div class="stats-grid">
     <div class="stat-card">
         <span class="stat-card-title">Faturamento Total</span>
@@ -83,7 +68,6 @@ try {
     </div>
 </div>
 
-<!-- Últimos Pedidos -->
 <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
         <h2 style="font-size: 1.25rem; font-weight: 700;">Últimas Compras Realizadas</h2>

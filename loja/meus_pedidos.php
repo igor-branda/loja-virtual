@@ -1,32 +1,21 @@
 <?php
-/**
- * ==============================================================================
- * PROJETO FINAL: LOJA VIRTUAL - TechWave Store
- * Arquivo: meus_pedidos.php
- * Histórico de compras realizadas pelo cliente logado e detalhamento de itens
- * ==============================================================================
- */
-
 $titulo_pagina = 'Meus Pedidos';
 require_once __DIR__ . '/includes/conexao.php';
 require_once __DIR__ . '/includes/funcoes.php';
 
-// Exige cliente logado
 exigirLoginCliente('login.php?retorno=meus_pedidos.php');
 
 $clienteId = $_SESSION['cliente_id'];
 
 try {
-    // 1. Busca todas as compras do cliente
     $stmtCompras = $pdo->prepare("
-        SELECT * FROM compras 
-        WHERE cliente_id = ? 
+        SELECT * FROM compras
+        WHERE cliente_id = ?
         ORDER BY data_compra DESC
     ");
     $stmtCompras->execute([$clienteId]);
     $pedidos = $stmtCompras->fetchAll();
 
-    // 2. Busca os itens de todas as compras do cliente
     $itensPorPedido = [];
     if (!empty($pedidos)) {
         $compraIds = array_column($pedidos, 'id');
@@ -45,7 +34,6 @@ try {
             $itensPorPedido[$it['compra_id']][] = $it;
         }
     }
-
 } catch (PDOException $e) {
     error_log("Erro ao buscar histórico de pedidos: " . $e->getMessage());
     $pedidos = [];
@@ -75,12 +63,12 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 <?php else: ?>
     <div style="display: flex; flex-direction: column; gap: 2rem;">
-        <?php foreach ($pedidos as $p): 
+        <?php foreach ($pedidos as $p):
             $itens = $itensPorPedido[$p['id']] ?? [];
             $statusClass = strtolower($p['status']);
         ?>
             <article style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm);">
-                <!-- Cabeçalho do Pedido -->
+
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem; margin-bottom: 1.25rem;">
                     <div>
                         <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.35rem;">
@@ -102,7 +90,6 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
                 </div>
 
-                <!-- Detalhes do Envio e Pagamento -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; font-size: 0.875rem; background: var(--bg-surface-alt); padding: 1rem; border-radius: var(--radius-md);">
                     <div>
                         <strong>Endereço de Entrega:</strong>
@@ -116,7 +103,6 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
                 </div>
 
-                <!-- Lista de Itens do Pedido -->
                 <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem;">Itens Deste Pedido:</h3>
                 <div style="border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden;">
                     <table class="admin-table" style="margin: 0;">
@@ -129,7 +115,7 @@ require_once __DIR__ . '/includes/header.php';
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($itens as $it): 
+                            <?php foreach ($itens as $it):
                                 $subIt = (float)$it['preco_unitario'] * (int)$it['quantidade'];
                             ?>
                                 <tr>
@@ -145,7 +131,6 @@ require_once __DIR__ . '/includes/header.php';
                     </table>
                 </div>
 
-                <!-- Link para Recibo / Confirmação -->
                 <div style="display: flex; justify-content: flex-end; margin-top: 1rem;">
                     <a href="pedido_confirmado.php?id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline">
                         Visualizar Recibo Completo &rarr;
