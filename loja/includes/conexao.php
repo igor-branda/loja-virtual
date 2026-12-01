@@ -5,6 +5,18 @@
  * Arquivo: includes/conexao.php
  * Conexão com o banco de dados MySQL/MariaDB utilizando PDO
  * Suporte Híbrido: Funciona automaticamente no InfinityFree (Nuvem) e no XAMPP (Local)
+ *
+ * ESQUEMA DO BANCO DE DADOS (DUMP SQL DE REFERÊNCIA):
+ * O script SQL completo com a criação das 6 tabelas InnoDB e dados iniciais
+ * encontra-se no arquivo /sql/banco.sql e /banco.sql.
+ *
+ * TABELAS:
+ * 1. categorias     (id, nome)
+ * 2. clientes       (id, nome, email, senha_hash, cpf, telefone, cep, logradouro, numero, complemento, bairro, cidade, uf, criado_em)
+ * 3. administradores(id, usuario, senha_hash)
+ * 4. produtos       (id, categoria_id, nome, descricao, preco, estoque, imagem, ativo, criado_em)
+ * 5. compras        (id, cliente_id, data_compra, subtotal, frete, total, forma_pagamento, status, cep_entrega, endereco_entrega)
+ * 6. itens_compra   (id, compra_id, produto_id, quantidade, preco_unitario)
  * ==============================================================================
  */
 
@@ -48,9 +60,10 @@ try {
     // Registra o erro no log interno do servidor Apache/PHP
     error_log("Erro de Conexão com o Banco de Dados [{$db_name}]: " . $e->getMessage());
     
-    // Mensagem amigável de erro
+    // Mensagem amigável de erro com link de auto-instalação
     die("<div style='font-family:sans-serif; text-align:center; padding:50px;'>
             <h2 style='color:#ef4444;'>Ops! Falha ao conectar ao banco de dados.</h2>
-            <p>Se estiver no XAMPP, verifique se o MySQL está ativo. Se estiver no InfinityFree, verifique o banco de dados.</p>
+            <p style='color:#64748b; margin: 12px 0;'>Se estiver no XAMPP, verifique se o MySQL está ativo no painel do XAMPP.</p>
+            <p><a href='instalar_banco.php' style='display:inline-block; padding:10px 20px; background:#2563eb; color:#fff; text-decoration:none; border-radius:6px; font-weight:bold;'>Executar Instalação Automática do Banco</a></p>
          </div>");
 }

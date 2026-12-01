@@ -119,6 +119,8 @@ O frete é calculado dinamicamente com base na Unidade Federativa (UF) retornada
    - Clique em **Escolher arquivo** e selecione: `C:\xampp\htdocs\loja\sql\banco.sql`
    - Role até o final da página e clique em **Importar / Executar**.
 
+   * **Opção Automática (Script PHP):** Alternativamente, basta acessar http://localhost/loja/instalar_banco.php no navegador para executar o dump SQL e inicializar o banco com 1 clique.
+
 4. **Acesse a Aplicação:**
    - **Loja Virtual:** `http://localhost/loja`
    - **Painel Administrativo:** `http://localhost/loja/admin/login.php`
